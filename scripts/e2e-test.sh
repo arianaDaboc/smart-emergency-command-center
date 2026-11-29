@@ -17,7 +17,7 @@ req() { # method token path [body] -> prints body, sets $CODE
 }
 
 echo "== Login"
-P=$(login patient1); D=$(login dispatcher); C=$(login crew1); DOC=$(login doctor1); A=$(login admin)
+P=$(login patient1); D=$(login dispatcher); C=$(login crew1); DOC=$(login doctor2); A=$(login admin)
 [ "$P" != "null" ] && ok "patient login" || bad "patient login"
 CODE=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API/auth/login" -H 'Content-Type: application/json' -d '{"username":"patient1","password":"wrong"}')
 check "wrong password -> 401" "$CODE" 401
