@@ -110,3 +110,6 @@ export interface PhoneCallView {
   id: number; callerName: string | null; callerPhone: string; address: string | null; summary: string;
   outcome: CallOutcome; incidentId: number | null; receivedBy: string; receivedAt: string;
 }
+
+// ---------- disaster mode ----------
+export interface DisasterStatus { active: boolean; scenario: string | null; since: string | null; activatedBy: string | null }

@@ -145,3 +145,14 @@ classDiagram
   RadioMessage "0..*" --> "1" User : sender
   PhoneCall "0..*" --> "0..1" Incident : creates
   LiveEventService ..> AppEvent
+  class AppSetting {
+    -String key
+    -String value
+  }
+  class DisasterService {
+    +isActive() boolean
+    +activate(User, scenario) DisasterStatus
+    +deactivate() DisasterStatus
+  }
+  DisasterService ..> AppSetting
+  DispatchService ..> DisasterService : max ambulances

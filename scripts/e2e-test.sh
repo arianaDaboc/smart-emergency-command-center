@@ -116,4 +116,17 @@ check "disabled user cannot log in" "$CODE" 403
 req GET "$A" "/admin/audit?action=LOGIN_FAILED"; check "failed login logged" "$( [ "$(echo "$BODY" | jq .totalItems)" -ge 1 ] && echo yes)" yes
 CODE=$(curl -s -o /tmp/audit.csv -w '%{http_code}' "$API/admin/audit/export" -H "Authorization: Bearer $A"); check "CSV export" "$CODE" 200
 
+echo "== Disaster mode"
+req GET "$P" /common/disaster; check "disaster mode off by default" "$(echo "$BODY" | jq .active)" false
+req POST "$D" /admin/disaster/activate '{"scenario":"Earthquake"}'; check "dispatcher cannot activate disaster mode" "$CODE" 403
+req POST "$A" /admin/disaster/activate '{"scenario":""}'; check "empty scenario rejected" "$CODE" 400
+req POST "$A" /admin/disaster/activate '{"scenario":"Earthquake in Cluj-Napoca"}'; check "disaster mode activated" "$(echo "$BODY" | jq .active)" true
+req POST "$A" /admin/disaster/activate '{"scenario":"Again"}'; check "second activation rejected" "$CODE" 409
+req GET "$C" /common/disaster; check "crew sees the scenario" "$(echo "$BODY" | jq -r .scenario)" "Earthquake in Cluj-Napoca"
+req POST "$D" /dispatcher/incidents '{"type":"BUILDING_COLLAPSE","severity":"CRITICAL","affectedPeople":30,"description":"Collapsed block","lat":46.765,"lng":23.6}'
+DI=$(echo "$BODY" | jq .incident.id)
+check "disaster: 30 people -> 6 ambulances recommended" "$(echo "$BODY" | jq '.recommendation.needs[] | select(.type=="AMBULANCE") | .needed')" 6
+req POST "$A" /admin/disaster/deactivate; check "disaster mode deactivated" "$(echo "$BODY" | jq .active)" false
+req GET "$D" /dispatcher/incidents/$DI; check "normal mode: 30 people -> 3 ambulances" "$(echo "$BODY" | jq '.recommendation.needs[] | select(.type=="AMBULANCE") | .needed')" 3
+
 echo; echo "PASSED: $pass  FAILED: $fail"; [ $fail -eq 0 ]

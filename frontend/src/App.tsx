@@ -17,6 +17,7 @@ import PatientDetail from './pages/doctor/PatientDetail';
 import SystemStatusPage from './pages/admin/SystemStatus';
 import Users from './pages/admin/Users';
 import AuditLog from './pages/admin/AuditLog';
+import Disaster from './pages/admin/Disaster';
 
 export function homeFor(role: Role): string {
   return { PATIENT: '/patient', DISPATCHER: '/dispatcher', CREW: '/crew', DOCTOR: '/doctor', ADMIN: '/admin' }[role];
@@ -56,6 +57,7 @@ export default function App() {
         <Route path="/admin" element={<RequireRole role="ADMIN"><SystemStatusPage /></RequireRole>} />
         <Route path="/admin/users" element={<RequireRole role="ADMIN"><Users /></RequireRole>} />
         <Route path="/admin/audit" element={<RequireRole role="ADMIN"><AuditLog /></RequireRole>} />
+        <Route path="/admin/disaster" element={<RequireRole role="ADMIN"><Disaster /></RequireRole>} />
       </Route>
       <Route path="*" element={<Navigate to={user ? homeFor(user.role) : '/login'} replace />} />
     </Routes>

@@ -117,3 +117,15 @@ erDiagram
     NVARCHAR area
     DATETIMEOFFSET created_at
   }
+  app_setting {
+    NVARCHAR setting_key PK
+    NVARCHAR setting_value
+  }
+  audit_log {
+    BIGINT id PK
+    DATETIMEOFFSET event_at
+    NVARCHAR username
+    NVARCHAR action
+    NVARCHAR path
+    INT status
+  }

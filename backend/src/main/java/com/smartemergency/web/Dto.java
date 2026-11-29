@@ -155,4 +155,8 @@ public final class Dto {
     public record AuditView(Long id, Instant at, String username, String ip, String action, String method,
                             String path, Integer status, Long durationMs) {}
     public record PageView<T>(List<T> items, int page, int totalPages, long totalItems) {}
+
+    // ---------- disaster mode ----------
+    public record DisasterStatus(boolean active, String scenario, Instant since, String activatedBy) {}
+    public record DisasterRequest(@NotBlank(message = "Describe the disaster scenario") @Size(max = 255) String scenario) {}
 }

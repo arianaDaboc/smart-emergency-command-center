@@ -20,7 +20,7 @@ A web application that coordinates a medical emergency from the moment a patient
 | Dispatcher | Live map, incidents ordered by priority, Smart Dispatch recommendations, resource management, phone call log, radio channel with the crews |
 | Ambulance crew | Assigned emergency, patient Medical Card, transport status, vital signs, hand-over to hospital, radio channel with the dispatcher |
 | Doctor | Incoming patients, Medical Card and history, diagnosis and treatment with allergy warning |
-| Administrator | User accounts, hospitals, resources, system status, audit log |
+| Administrator | User accounts, system status, audit log, Disaster Mode |
 
 ## Technologies
 
@@ -35,6 +35,7 @@ The app has three tiers: a React client, a Spring Boot REST API, and a SQL Serve
 - **Real-time updates**: every change is pushed to the open pages over a WebSocket (`/ws`), so nobody has to wait or reload. The events go through the database, so this also works with several servers.
 - **Offline map**: map tiles are saved in the browser. Without internet the saved map is used; the crew can also save an area in advance with *Save area offline*.
 - **Radio and phone**: a radio channel per incident between the dispatcher and the crews, and a log of the phone calls received by the dispatch center, from which an incident can be created.
+- **Disaster Mode**: the administrator can declare a major event (earthquake, flood). Every user then sees a red banner with the scenario, and Smart Dispatch recommends up to 6 ambulances per incident instead of 3.
 - **High availability**: `docker-compose.yml` starts two backend servers behind an nginx load balancer, with health checks (`/api/health`).
 
 ## Running locally
@@ -65,5 +66,5 @@ The *Live* label in the top bar shows which server the page is connected to (hov
 
 ## Documentation
 
-- [`docs/SECC_Documentation.docx`](docs/SECC_Documentation.docx): project documentation (12 pages). It covers the problem, the roles, explained screenshots, use cases, architecture, design, the database and business rules.
+- [`docs/SECC_Documentation.docx`](docs/SECC_Documentation.docx): project documentation (14 pages). It covers the problem, the roles, explained screenshots, use cases, architecture, design, the database and business rules.
 - [`docs/diagrams`](docs/diagrams): UML diagrams (use case, class, sequence, state, component, deployment, relational and more).

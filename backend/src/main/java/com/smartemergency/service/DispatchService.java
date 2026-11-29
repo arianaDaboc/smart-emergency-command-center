@@ -24,15 +24,17 @@ public class DispatchService {
     private final TransportEventRepository events;
     private final UserRepository users;
     private final Mapper mapper;
+    private final DisasterService disaster;
 
     public DispatchService(IncidentRepository incidents, ResourceRepository resources, AssignmentRepository assignments,
-                           TransportEventRepository events, UserRepository users, Mapper mapper) {
+                           TransportEventRepository events, UserRepository users, Mapper mapper, DisasterService disaster) {
         this.incidents = incidents;
         this.resources = resources;
         this.assignments = assignments;
         this.events = events;
         this.users = users;
         this.mapper = mapper;
+        this.disaster = disaster;
     }
 
     public Incident get(Long id) {
@@ -55,7 +57,7 @@ public class DispatchService {
 
     @Transactional(readOnly = true)
     public Recommendation recommend(Incident incident) {
-        Map<ResourceType, Integer> required = DispatchRules.requiredResources(incident.getType(), incident.getAffectedPeople());
+        Map<ResourceType, Integer> required = DispatchRules.requiredResources(incident.getType(), incident.getAffectedPeople(), disaster.isActive());
         List<Assignment> active = assignments.findByIncidentIdAndActiveTrue(incident.getId());
         List<Need> needs = new ArrayList<>();
         for (Map.Entry<ResourceType, Integer> e : required.entrySet()) {

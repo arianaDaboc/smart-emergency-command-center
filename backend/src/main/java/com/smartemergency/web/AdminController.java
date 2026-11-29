@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import com.smartemergency.service.AdminService;
 import com.smartemergency.service.CurrentUser;
+import com.smartemergency.service.DisasterService;
 import com.smartemergency.web.Dto.*;
 
 import java.nio.charset.StandardCharsets;
@@ -21,10 +22,12 @@ import java.util.List;
 public class AdminController {
     private final AdminService admin;
     private final CurrentUser current;
+    private final DisasterService disaster;
 
-    public AdminController(AdminService admin, CurrentUser current) {
+    public AdminController(AdminService admin, CurrentUser current, DisasterService disaster) {
         this.admin = admin;
         this.current = current;
+        this.disaster = disaster;
     }
 
     @GetMapping("/users")
@@ -47,6 +50,14 @@ public class AdminController {
 
     @GetMapping("/status")
     public SystemStatus status() { return admin.status(); }
+
+    @PostMapping("/disaster/activate")
+    public DisasterStatus activateDisaster(@Valid @RequestBody DisasterRequest req) {
+        return disaster.activate(current.get(), req.scenario());
+    }
+
+    @PostMapping("/disaster/deactivate")
+    public DisasterStatus deactivateDisaster() { return disaster.deactivate(); }
 
     @GetMapping("/audit")
     public PageView<AuditView> audit(@RequestParam(required = false) String username,
