@@ -1,0 +1,4 @@
+# Shell scripts must keep Unix line endings (LF), otherwise bash fails on Windows checkouts
+*.sh  text eol=lf
+# Windows batch files keep CRLF
+*.bat text eol=crlf
