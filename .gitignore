@@ -6,3 +6,6 @@ frontend/dist/
 .vscode/
 logs/
 *.log
+
+# TypeScript incremental build cache
+*.tsbuildinfo
