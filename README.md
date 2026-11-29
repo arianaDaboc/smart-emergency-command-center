@@ -2,12 +2,15 @@
 
 A web application that coordinates a medical emergency from the moment a patient presses SOS until the diagnosis is saved in the patient's medical history. Patients, dispatchers, ambulance crews, doctors and administrators work in the same system and see the same data in real time.
 
-[![Demo video](docs/demo/demo_preview.jpg)](docs/demo/SECC_Demo.mp4)
+## Demo video
 
-**[Watch the demo video (4 min)](docs/demo/SECC_Demo.mp4)**: every role, the whole emergency from SOS to the hospital, and Disaster Mode.
+https://github.com/user-attachments/assets/798d4a74-7419-4313-81c2-534010da48a8
+
+A 4-minute walk-through: every role, the whole emergency from SOS to the hospital, and Disaster Mode. The video plays directly on this page; it is also in [`docs/demo/SECC_Demo.mp4`](docs/demo/SECC_Demo.mp4).
 
 ## Contents
 
+- [Demo video](#demo-video)
 - [The problem](#the-problem)
 - [How it works](#how-it-works)
 - [Roles](#roles)
