@@ -10,6 +10,7 @@ import Dashboard from './pages/dispatcher/Dashboard';
 import IncidentPage from './pages/dispatcher/IncidentPage';
 import IncidentForm from './pages/dispatcher/IncidentForm';
 import Resources from './pages/dispatcher/Resources';
+import Calls from './pages/dispatcher/Calls';
 import CrewHome from './pages/crew/CrewHome';
 import Incoming from './pages/doctor/Incoming';
 import PatientDetail from './pages/doctor/PatientDetail';
@@ -44,6 +45,7 @@ export default function App() {
         <Route path="/dispatcher/new" element={<RequireRole role="DISPATCHER"><IncidentForm /></RequireRole>} />
         <Route path="/dispatcher/incidents/:id" element={<RequireRole role="DISPATCHER"><IncidentPage /></RequireRole>} />
         <Route path="/dispatcher/incidents/:id/edit" element={<RequireRole role="DISPATCHER"><IncidentForm /></RequireRole>} />
+        <Route path="/dispatcher/calls" element={<RequireRole role="DISPATCHER"><Calls /></RequireRole>} />
         <Route path="/dispatcher/resources" element={<RequireRole role="DISPATCHER"><Resources /></RequireRole>} />
 
         <Route path="/crew" element={<RequireRole role="CREW"><CrewHome /></RequireRole>} />

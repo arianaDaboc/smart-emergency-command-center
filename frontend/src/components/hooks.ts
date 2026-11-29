@@ -1,7 +1,25 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ApiError } from '../api';
+import { liveStatus, onLiveChange, onLiveStatus } from '../live';
 
-/** Loads data immediately and then every `intervalMs` (default 5 s, as required for the operational screens). */
+/** Slow safety refresh used while the real-time connection is open. */
+const LIVE_FALLBACK_MS = 30000;
+
+let snapshot = liveStatus();
+function subscribeLive(cb: () => void) {
+  return onLiveStatus(() => { snapshot = liveStatus(); cb(); });
+}
+
+/** Real-time connection state (connected + server instance), for the status chip. */
+export function useLiveStatus() {
+  return useSyncExternalStore(subscribeLive, () => snapshot);
+}
+
+/**
+ * Loads data immediately and keeps it current. Pages with intervalMs > 0 are operational screens: they reload
+ * as soon as the server announces a change over the WebSocket, and refresh every 30 s as a safety net.
+ * Without the real-time connection they fall back to polling every `intervalMs` (default 5 s).
+ */
 export function usePolling<T>(loader: () => Promise<T>, intervalMs = 5000, deps: unknown[] = []) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -21,14 +39,30 @@ export function usePolling<T>(loader: () => Promise<T>, intervalMs = 5000, deps:
     }
   }, []);
 
+  const live = useLiveStatus();
+  const period = intervalMs > 0 ? (live.connected ? Math.max(intervalMs, LIVE_FALLBACK_MS) : intervalMs) : 0;
+
   useEffect(() => {
     setLoading(true);
     reload();
-    if (intervalMs <= 0) return;
-    const t = setInterval(reload, intervalMs);
-    return () => clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reload, intervalMs, ...deps]);
+  }, [reload, ...deps]);
+
+  useEffect(() => {
+    if (period <= 0) return;
+    const t = setInterval(reload, period);
+    return () => clearInterval(t);
+  }, [reload, period]);
+
+  useEffect(() => {
+    if (intervalMs <= 0) return;
+    let pending: ReturnType<typeof setTimeout> | null = null;
+    const off = onLiveChange(() => {
+      if (pending) return;                        // several changes close together: one reload
+      pending = setTimeout(() => { pending = null; reload(); }, 250);
+    });
+    return () => { off(); if (pending) clearTimeout(pending); };
+  }, [reload, intervalMs]);
 
   return { data, error, loading, reload, setData };
 }

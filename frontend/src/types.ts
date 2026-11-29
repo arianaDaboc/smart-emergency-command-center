@@ -101,3 +101,12 @@ export interface AuditView {
   path: string | null; status: number | null; durationMs: number | null;
 }
 export interface PageView<T> { items: T[]; page: number; totalPages: number; totalItems: number }
+
+// ---------- radio channel and phone calls ----------
+export interface RadioMessageView { id: number; incidentId: number; sender: string; senderRole: Role; text: string; sentAt: string }
+export interface RadioChannel { incidentId: number | null; messages: RadioMessageView[] }
+export type CallOutcome = 'OPEN' | 'INCIDENT_CREATED' | 'ADVICE_GIVEN' | 'NO_ACTION';
+export interface PhoneCallView {
+  id: number; callerName: string | null; callerPhone: string; address: string | null; summary: string;
+  outcome: CallOutcome; incidentId: number | null; receivedBy: string; receivedAt: string;
+}

@@ -79,6 +79,21 @@ public final class Dto {
     public record ResourceStatusRequest(@NotNull ResourceStatus status) {}
     public record PatientSearchView(Long id, String fullName, String username) {}
     public record IncidentDetail(IncidentView incident, Recommendation recommendation) {}
+    public record PhoneCallRequest(@Size(max = 120) String callerName,
+                                   @NotBlank(message = "Phone is required")
+                                   @Pattern(regexp = "^\\+?[0-9 ]{3,15}$", message = "Phone must have 3-15 digits, optional leading +")
+                                   String callerPhone,
+                                   @Size(max = 255) String address,
+                                   @NotBlank(message = "Summary is required") @Size(max = 1000) String summary,
+                                   CallOutcome outcome) {}
+    public record PhoneCallUpdate(CallOutcome outcome, Long incidentId) {}
+    public record PhoneCallView(Long id, String callerName, String callerPhone, String address, String summary,
+                                CallOutcome outcome, Long incidentId, String receivedBy, Instant receivedAt) {}
+
+    // ---------- radio (dispatcher and crew) ----------
+    public record RadioRequest(@NotBlank(message = "Message is empty") @Size(max = 500) String text) {}
+    public record RadioMessageView(Long id, Long incidentId, String sender, Role senderRole, String text, Instant sentAt) {}
+    public record RadioChannel(Long incidentId, List<RadioMessageView> messages) {}
 
     // ---------- crew ----------
     /** Medical Card as seen by the ambulance crew (no medical history). */

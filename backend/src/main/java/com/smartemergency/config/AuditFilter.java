@@ -21,7 +21,7 @@ public class AuditFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest req) {
         String p = req.getRequestURI();
-        return !p.startsWith("/api/") || p.startsWith("/api/auth/login") || "OPTIONS".equals(req.getMethod());
+        return !p.startsWith("/api/") || p.startsWith("/api/auth/login") || p.startsWith("/api/health") || "OPTIONS".equals(req.getMethod());
     }
 
     @Override

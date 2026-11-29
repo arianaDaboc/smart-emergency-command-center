@@ -120,3 +120,28 @@ classDiagram
   DispatchService ..> Incident
   DispatchService ..> Resource
   DispatchService ..> PriorityCalculator
+  class RadioMessage {
+    -Long id
+    -String text
+    -Instant sentAt
+  }
+  class PhoneCall {
+    -Long id
+    -String callerPhone
+    -String summary
+    -CallOutcome outcome
+    -Instant receivedAt
+  }
+  class AppEvent {
+    -Long id
+    -String area
+    -Instant createdAt
+  }
+  class LiveEventService {
+    +record(area, path) void
+    +push() void
+  }
+  Incident "1" *-- "0..*" RadioMessage : radio channel
+  RadioMessage "0..*" --> "1" User : sender
+  PhoneCall "0..*" --> "0..1" Incident : creates
+  LiveEventService ..> AppEvent

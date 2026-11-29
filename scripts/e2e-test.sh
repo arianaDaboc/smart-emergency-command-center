@@ -91,6 +91,19 @@ req POST "$D" /dispatcher/incidents/$FI/assign "{\"resourceIds\":$IDS}"; check "
 req POST "$D" /dispatcher/incidents/$FI/assign "{\"resourceIds\":$IDS}"; check "double assignment rejected" "$CODE" 409
 req PATCH "$D" /dispatcher/resources/$(echo "$IDS" | jq '.[0]')/status '{"status":"OUT_OF_SERVICE"}'; check "busy resource cannot go out of service" "$CODE" 409
 
+echo "== Radio channel and phone calls"
+req POST "$D" /dispatcher/incidents/$FI/radio '{"text":"Units on the way"}'; check "radio message sent" "$(echo "$BODY" | jq -r '.messages[-1].text')" "Units on the way"
+req GET "$C" /crew/radio; check "crew radio channel available" "$CODE" 200
+req POST "$D" /dispatcher/incidents/$FI/radio '{"text":""}'; check "empty radio message rejected" "$CODE" 400
+req POST "$D" /dispatcher/calls '{"callerName":"Ana","callerPhone":"+40 744 000 111","summary":"Smoke from a warehouse"}'
+check "phone call logged" "$CODE" 201
+CALL=$(echo "$BODY" | jq .id)
+req PATCH "$D" /dispatcher/calls/$CALL "{\"incidentId\":$FI}"; check "call linked to the incident" "$(echo "$BODY" | jq -r .outcome)" INCIDENT_CREATED
+req GET "$P" /dispatcher/calls; check "patient cannot read the call log" "$CODE" 403
+
+echo "== Health check (load balancer)"
+CODE=$(curl -s -o /dev/null -w '%{http_code}' "$API/health"); check "health check without login" "$CODE" 200
+
 echo "== Contacts"
 req POST "$P" /patient/contacts '{"name":"","phone":"12"}'; check "invalid contact rejected" "$CODE" 400
 

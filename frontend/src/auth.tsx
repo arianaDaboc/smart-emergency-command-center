@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { api, getToken, setToken, setUnauthorizedHandler } from './api';
 import type { LoginResponse } from './types';
+import { startLive, stopLive } from './live';
 
 interface AuthState {
   user: LoginResponse | null;
@@ -28,6 +29,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .catch(() => setToken(null))
       .finally(() => setLoading(false));
   }, [logout]);
+
+  // real-time connection while somebody is logged in
+  useEffect(() => {
+    if (user) startLive(); else stopLive();
+  }, [user]);
 
   const login = async (username: string, password: string) => {
     const res = await api.post<LoginResponse>('/api/auth/login', { username, password });

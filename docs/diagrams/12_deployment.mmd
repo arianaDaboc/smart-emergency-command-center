@@ -1,22 +1,23 @@
-flowchart LR
-  subgraph PC["&lt;&lt;device&gt;&gt; User PC / phone"]
+flowchart TB
+  subgraph PC["&lt;&lt;device&gt;&gt; User PC / phone / tablet"]
     BR["&lt;&lt;execution environment&gt;&gt;<br/>Web browser<br/>(Chrome, Edge, Firefox)"]
     ART1["&lt;&lt;artifact&gt;&gt;<br/>index.html + JS bundle"]
+    CACHE["&lt;&lt;artifact&gt;&gt;<br/>saved map tiles<br/>(Cache Storage)"]
+    direction LR
     BR --- ART1
+    BR --- CACHE
   end
-  subgraph SRV["&lt;&lt;device&gt;&gt; Application server (Windows / Linux)"]
-    NODE["&lt;&lt;execution environment&gt;&gt;<br/>Node.js - Vite :5173<br/>(or any static web server)"]
-    JVM["&lt;&lt;execution environment&gt;&gt;<br/>JVM 17 - Spring Boot,<br/>embedded Tomcat :8080"]
-    JAR["&lt;&lt;artifact&gt;&gt;<br/>secc-backend.jar"]
-    JVM --- JAR
-  end
-  subgraph DBS["&lt;&lt;device&gt;&gt; Database server"]
-    MSSQL["&lt;&lt;execution environment&gt;&gt;<br/>SQL Server 2022 :1433"]
-    DBA["&lt;&lt;artifact&gt;&gt;<br/>database secc"]
-    MSSQL --- DBA
+  subgraph HOST["&lt;&lt;device&gt;&gt; Docker host (Windows / Linux)"]
+    NGX["&lt;&lt;container&gt;&gt;<br/>nginx :8081<br/>static files + load balancer"]
+    B1["&lt;&lt;container&gt;&gt;<br/>backend1 - JVM 17<br/>secc-backend.jar :8080"]
+    B2["&lt;&lt;container&gt;&gt;<br/>backend2 - JVM 17<br/>secc-backend.jar :8080"]
+    MSSQL["&lt;&lt;container&gt;&gt;<br/>SQL Server 2022 :1433<br/>database secc"]
+    direction LR
+    NGX -- "HTTP + WebSocket" --> B1
+    NGX -- "HTTP + WebSocket" --> B2
+    B1 -- "JDBC :1433" --> MSSQL
+    B2 -- "JDBC :1433" --> MSSQL
   end
   OSM["&lt;&lt;external system&gt;&gt;<br/>OpenStreetMap tile servers"]
-  BR -- "HTTP :5173" --> NODE
-  NODE -- "proxy /api - HTTP :8080" --> JVM
-  JVM -- "TCP/IP :1433 (JDBC)" --> MSSQL
+  BR -- "HTTP / WebSocket :8081" --> NGX
   BR -- "HTTPS" --> OSM

@@ -7,6 +7,7 @@ sequenceDiagram
   participant PCalc as PriorityCalculator
   participant RR as ResourceRepository
   participant DB as SQL Server
+  participant LE as Live events
   actor Crew as Ambulance Crew
   Pat->>UI: press SOS
   UI->>UI: navigator.geolocation (lat, lng)
@@ -23,8 +24,7 @@ sequenceDiagram
   DS-->>PC: incident
   PC-->>UI: 201 PatientEmergencyView
   UI-->>Pat: confirmation: incident #, ambulance, distance
-  loop every 5 seconds
-    Crew->>UI: crew screen polling
-    UI->>PC: GET /api/crew/assignment
-    PC-->>UI: assignment + patient Medical Card
-  end
+  PC->>LE: change recorded (app_event)
+  LE-->>Crew: WebSocket message "change" (within 1 s)
+  Crew->>PC: GET /api/crew/assignment
+  PC-->>Crew: assignment + patient Medical Card

@@ -1,26 +1,36 @@
 flowchart LR
   subgraph Web["&lt;&lt;component&gt;&gt; Web Client"]
     Pages["[Role pages]"]
-    Map["[MapView - Leaflet]"]
+    Map["[MapView - Leaflet<br/>offline tile cache]"]
     Api["[API client]"]
+    Live["[Live client - WebSocket]"]
     Auth["[Auth context]"]
     Pages --> Map
     Pages --> Api
+    Pages --> Live
     Api --> Auth
   end
-  subgraph App["&lt;&lt;component&gt;&gt; SECC Server"]
+  LB["&lt;&lt;component&gt;&gt;<br/>Load balancer (nginx)"]
+  subgraph App["&lt;&lt;component&gt;&gt; SECC Server (x2)"]
     Sec["[Security / JWT]"]
     Rest["[REST API]"]
     Disp["[Smart Dispatch & Priority]"]
     Trans["[Transport & Vital Signs]"]
     Med["[Medical Case & History]"]
+    Comm["[Radio & Phone calls]"]
     Adm["[Administration & Audit]"]
+    Ev["[Live events]"]
     Pers["[Persistence - JPA]"]
-    Rest --> Disp & Trans & Med & Adm
-    Disp & Trans & Med & Adm --> Pers
+    Rest --> Disp & Trans & Med & Comm & Adm
+    Disp & Trans & Med & Comm & Adm --> Pers
     Sec --> Rest
+    Sec -.-> Ev
+    Ev --> Pers
   end
-  Api -- "REST interface (JSON)" --> Sec
+  Api -- "REST interface (JSON)" --> LB
+  Live -- "WebSocket /ws" --> LB
+  LB --> Sec
+  LB --> Ev
   Pers -- "JDBC" --> DB[("&lt;&lt;component&gt;&gt;<br/>SQL Server DB")]
   Fly["[Flyway migrations]"] --> DB
   Map -. "tiles" .-> OSM[("OpenStreetMap")]

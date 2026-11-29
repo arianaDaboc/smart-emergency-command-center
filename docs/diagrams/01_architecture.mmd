@@ -1,21 +1,27 @@
 flowchart LR
   subgraph Clients["Client side - web browser"]
+    direction LR
     P["Patient"]:::actor
     D["Dispatcher"]:::actor
     C["Ambulance Crew"]:::actor
     Dr["Doctor"]:::actor
     A["Administrator"]:::actor
-    SPA["React + TypeScript<br/>Single Page Application<br/>(pages per role, Leaflet map)"]
+    SPA["React + TypeScript<br/>Single Page Application<br/>(pages per role, Leaflet map,<br/>map tiles saved for offline use)"]
   end
   P & D & C & Dr & A --> SPA
-  SPA -- "HTTP/JSON REST API<br/>Authorization: Bearer JWT<br/>polling every 5 s" --> SEC
+  SPA -- "HTTP/JSON REST API + JWT<br/>WebSocket /ws (live events)" --> LB["nginx load balancer<br/>health checks, failover"]
   SPA -. "map tiles" .-> OSM[("OpenStreetMap<br/>tile server")]
-  subgraph Server["Application server - Java 17, Spring Boot 3"]
+  LB --> SEC
+  subgraph Server["Application servers - 2 instances, Java 17, Spring Boot 3"]
+    direction LR
     SEC["Security layer<br/>JWT filter + role rules<br/>Audit filter"]
     CTRL["REST controllers<br/>/api/patient, /api/dispatcher,<br/>/api/crew, /api/doctor, /api/admin"]
-    SRV["Business services<br/>Smart Dispatch & Priority,<br/>Transport, Medical case, Admin"]
+    SRV["Business services<br/>Smart Dispatch & Priority,<br/>Transport, Medical case,<br/>Radio, Calls, Admin"]
     REPO["Spring Data JPA repositories<br/>(Hibernate)"]
+    LIVE["Live events<br/>WebSocket push,<br/>reads app_event every 1 s"]
     SEC --> CTRL --> SRV --> REPO
+    SEC -. "after each change" .-> LIVE
   end
-  REPO -- "JDBC (mssql-jdbc), TCP 1433" --> DB[("Microsoft SQL Server<br/>database secc<br/>schema created by Flyway")]
+  REPO -- "JDBC (mssql-jdbc), TCP 1433" --> DB[("Microsoft SQL Server<br/>database secc, 16 tables<br/>schema created by Flyway")]
+  LIVE -- "app_event" --> DB
   classDef actor fill:#eef4ff,stroke:#1849a9

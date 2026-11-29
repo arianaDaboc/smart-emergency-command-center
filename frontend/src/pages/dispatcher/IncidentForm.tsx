@@ -1,17 +1,20 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../../api';
 import { useAction } from '../../components/hooks';
 import { Card, ErrorBox, Field } from '../../components/ui';
 import MapView from '../../components/MapView';
 import { INCIDENT_TYPES, SEVERITIES, label } from '../../components/format';
-import type { IncidentDetail, IncidentType, PatientSearchView, Severity } from '../../types';
+import type { IncidentDetail, IncidentType, PatientSearchView, PhoneCallView, Severity } from '../../types';
 
 /** Create Incident / Update Incident */
 export default function IncidentForm() {
   const { id } = useParams();
   const nav = useNavigate();
   const editing = !!id;
+  const [params] = useSearchParams();
+  const callId = editing ? null : params.get('callId');
+  const [call, setCall] = useState<PhoneCallView | null>(null);
   const [type, setType] = useState<IncidentType>('MEDICAL');
   const [severity, setSeverity] = useState<Severity>('MEDIUM');
   const [people, setPeople] = useState('1');
@@ -30,6 +33,17 @@ export default function IncidentForm() {
       if (i.patientId) setPatient({ id: i.patientId, fullName: i.patientName ?? '', username: '' });
     });
   }, [id]);
+
+  // incident created from a logged phone call: the summary becomes the description
+  useEffect(() => {
+    if (!callId) return;
+    api.get<PhoneCallView[]>('/api/dispatcher/calls').then((list) => {
+      const c = list.find((x) => String(x.id) === callId) ?? null;
+      setCall(c);
+      if (c) setDescription([c.summary, c.address && `Address: ${c.address}`, `Caller: ${c.callerName ?? ''} ${c.callerPhone}`.trim()]
+        .filter(Boolean).join('\n'));
+    }).catch(() => {});
+  }, [callId]);
 
   useEffect(() => {
     if (q.trim().length < 2) { setResults([]); return; }
@@ -50,6 +64,7 @@ export default function IncidentForm() {
       const res = editing
         ? await api.put<IncidentDetail>(`/api/dispatcher/incidents/${id}`, body)
         : await api.post<IncidentDetail>('/api/dispatcher/incidents', body);
+      if (call) await api.patch(`/api/dispatcher/calls/${call.id}`, { incidentId: res.incident.id });
       nav(`/dispatcher/incidents/${res.incident.id}`);
     });
   };
@@ -57,7 +72,7 @@ export default function IncidentForm() {
   return (
     <div className="page">
       <form onSubmit={submit} className="two-col wide-right">
-        <Card title={editing ? `Edit incident #${id}` : 'New incident (reported by phone)'}>
+        <Card title={editing ? `Edit incident #${id}` : call ? `New incident from call #${call.id}` : 'New incident (reported by phone)'}>
           <div className="form">
             <ErrorBox error={act.error} />
             <Field label="Type" error={act.fields.type}>

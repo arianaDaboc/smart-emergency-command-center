@@ -4,6 +4,7 @@ import { api } from '../../api';
 import { useAction, usePolling } from '../../components/hooks';
 import { Card, ErrorBox, KeyValue, PriorityBadge, StatusBadge } from '../../components/ui';
 import MapView from '../../components/MapView';
+import RadioPanel from '../../components/RadioPanel';
 import { dateTime, label } from '../../components/format';
 import type { IncidentDetail, ResourceView } from '../../types';
 
@@ -147,6 +148,8 @@ export default function IncidentPage() {
               )}
             </Card>
           )}
+          <RadioPanel url={`/api/dispatcher/incidents/${i.id}/radio`} readOnly={!open}
+            quick={['Copy that', 'Backup is on the way', 'Hospital informed', 'Report patient status']} />
           <Card title="Location">
             <MapView incidents={[i]} selectedId={i.id} resources={resources.data ?? []} center={[i.lat, i.lng]} zoom={14} height={320} />
           </Card>

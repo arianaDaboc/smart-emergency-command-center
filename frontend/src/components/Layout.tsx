@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth';
 import type { Role } from '../types';
 import { label } from './format';
+import { useLiveStatus } from './hooks';
 
 const NAV: Record<Role, { to: string; text: string }[]> = {
   PATIENT: [
@@ -12,6 +13,7 @@ const NAV: Record<Role, { to: string; text: string }[]> = {
   DISPATCHER: [
     { to: '/dispatcher', text: 'Dashboard' },
     { to: '/dispatcher/new', text: 'New incident' },
+    { to: '/dispatcher/calls', text: 'Phone calls' },
     { to: '/dispatcher/resources', text: 'Resources' },
   ],
   CREW: [{ to: '/crew', text: 'Assigned emergency' }],
@@ -25,6 +27,7 @@ const NAV: Record<Role, { to: string; text: string }[]> = {
 
 export default function Layout() {
   const { user, logout } = useAuth();
+  const live = useLiveStatus();
   if (!user) return null;
   return (
     <div className="app">
@@ -39,6 +42,10 @@ export default function Layout() {
           ))}
         </nav>
         <div className="userbox">
+          <span className={`live-chip ${live.connected ? 'on' : 'off'}`}
+            title={live.connected ? `Real-time updates active (server ${live.instance ?? '-'})` : 'Real-time connection lost: refreshing every 5 seconds'}>
+            {live.connected ? 'Live' : 'Reconnecting'}
+          </span>
           <span className="user-name">{user.fullName}</span>
           <span className="role-chip">{label(user.role)}</span>
           <button className="btn ghost small" onClick={logout}>Log out</button>

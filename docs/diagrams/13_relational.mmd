@@ -12,6 +12,10 @@ erDiagram
   assignment ||--o| medical_case : "assignment_id"
   app_user ||--o{ medical_case : "doctor_id"
   app_user ||--o{ medical_history : "patient_id"
+  incident ||--o{ radio_message : "incident_id"
+  app_user ||--o{ radio_message : "sender_id"
+  incident |o--o{ phone_call : "incident_id"
+  app_user ||--o{ phone_call : "received_by_id"
   hospital {
     BIGINT id PK
     NVARCHAR name
@@ -92,4 +96,24 @@ erDiagram
     BIGINT patient_id FK
     NVARCHAR diagnosis
     DATETIMEOFFSET event_date
+  }
+  radio_message {
+    BIGINT id PK
+    BIGINT incident_id FK
+    BIGINT sender_id FK
+    NVARCHAR text
+    DATETIMEOFFSET sent_at
+  }
+  phone_call {
+    BIGINT id PK
+    NVARCHAR caller_phone
+    NVARCHAR summary
+    NVARCHAR outcome
+    BIGINT incident_id FK
+    BIGINT received_by_id FK
+  }
+  app_event {
+    BIGINT id PK
+    NVARCHAR area
+    DATETIMEOFFSET created_at
   }

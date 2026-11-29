@@ -8,7 +8,10 @@ import com.smartemergency.domain.Incident;
 import com.smartemergency.domain.IncidentType;
 import com.smartemergency.domain.Role;
 import com.smartemergency.repo.UserRepository;
+import com.smartemergency.service.CallService;
+import com.smartemergency.service.CurrentUser;
 import com.smartemergency.service.DispatchService;
+import com.smartemergency.service.RadioService;
 import com.smartemergency.service.Mapper;
 import com.smartemergency.service.ResourceService;
 import com.smartemergency.web.Dto.*;
@@ -22,12 +25,19 @@ public class DispatcherController {
     private final ResourceService resources;
     private final UserRepository users;
     private final Mapper mapper;
+    private final RadioService radio;
+    private final CallService calls;
+    private final CurrentUser current;
 
-    public DispatcherController(DispatchService dispatch, ResourceService resources, UserRepository users, Mapper mapper) {
+    public DispatcherController(DispatchService dispatch, ResourceService resources, UserRepository users, Mapper mapper,
+                                RadioService radio, CallService calls, CurrentUser current) {
         this.dispatch = dispatch;
         this.resources = resources;
         this.users = users;
         this.mapper = mapper;
+        this.radio = radio;
+        this.calls = calls;
+        this.current = current;
     }
 
     /** Monitor Incidents: open incidents (default) or all, ordered by priority. */
@@ -85,4 +95,24 @@ public class DispatcherController {
         return users.searchPatients(q.trim()).stream().limit(20)
                 .map(u -> new PatientSearchView(u.getId(), u.getFullName(), u.getUsername())).toList();
     }
+
+    /** Radio channel of an incident (messages with the assigned crews). */
+    @GetMapping("/incidents/{id}/radio")
+    public RadioChannel radio(@PathVariable Long id) { return radio.channel(id); }
+
+    @PostMapping("/incidents/{id}/radio")
+    public RadioChannel sendRadio(@PathVariable Long id, @Valid @RequestBody RadioRequest req) {
+        return radio.send(id, current.get(), req.text());
+    }
+
+    /** Phone call log of the dispatch center. */
+    @GetMapping("/calls")
+    public List<PhoneCallView> calls() { return calls.list(); }
+
+    @PostMapping("/calls")
+    @ResponseStatus(HttpStatus.CREATED)
+    public PhoneCallView logCall(@Valid @RequestBody PhoneCallRequest req) { return calls.create(req, current.get()); }
+
+    @PatchMapping("/calls/{id}")
+    public PhoneCallView updateCall(@PathVariable Long id, @RequestBody PhoneCallUpdate req) { return calls.update(id, req); }
 }

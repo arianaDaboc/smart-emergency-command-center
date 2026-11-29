@@ -4,6 +4,7 @@ import { useAction, usePolling } from '../../components/hooks';
 import { Card, Empty, ErrorBox, Field, KeyValue, PriorityBadge, StatusBadge, TransportProgress } from '../../components/ui';
 import MapView from '../../components/MapView';
 import VitalsTable from '../../components/VitalsTable';
+import RadioPanel from '../../components/RadioPanel';
 import { label, time } from '../../components/format';
 import type { CrewHome as CrewHomeT, HospitalView, PatientCondition } from '../../types';
 
@@ -141,6 +142,8 @@ export default function CrewHome() {
             <Card title="Timeline">
               <ul className="steps">{a.timeline.map((t, k) => <li key={k}><StatusBadge value={t.status} /> {time(t.at)}</li>)}</ul>
             </Card>
+            <RadioPanel url="/api/crew/radio"
+              quick={['Copy that', 'On our way', 'Need backup', 'Patient stable', 'Patient critical']} />
           </div>
           <Card title="Map">
             <MapView incidents={[i]} selectedId={i.id} resources={[a.ambulance]} hospitals={hospitals.data ?? []}
