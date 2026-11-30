@@ -22,9 +22,6 @@ A 4-minute walk-through: every role, the whole emergency from SOS to the hospita
 - [REST API](#rest-api)
 - [Running locally](#running-locally)
 - [High availability with Docker](#high-availability-with-docker)
-- [Configuration](#configuration)
-- [Testing](#testing)
-- [Documentation](#documentation)
 
 ## The problem
 
@@ -181,27 +178,12 @@ All paths start with `/api`. Every request except login and the health check nee
 
 ## Running locally
 
-Requirements: JDK 17+, Maven, Node.js 18+, Microsoft SQL Server (and SQL Server Management Studio).
+Requirements: JDK 17+, Maven, Node.js 18+, SQL Server and SSMS.
 
-1. In SSMS, run `backend/sql/create_database.sql`. It creates the `secc` database and its login. Enable SQL Server authentication and TCP/IP on port 1433 (SQL Server Configuration Manager), then restart SQL Server.
-2. Double-click `start.bat`, or start each part manually:
+1. Run `backend/sql/create_database.sql` in SSMS.
+2. Double-click `start.bat` and open http://localhost:5173.
 
-```bash
-cd backend && mvn spring-boot:run            # http://localhost:8080
-cd frontend && npm install && npm run dev    # http://localhost:5173
-```
-
-The tables and the demo data are created automatically on the first start.
-
-**Demo accounts** (password `password123`):
-
-| Username | Role | Notes |
-|---|---|---|
-| `patient1` | Patient | Ion Popescu, allergic to penicillin |
-| `dispatcher` | Dispatcher | Andrei Pop |
-| `crew1` | Ambulance crew | AMB-01 (also `crew2`-`crew4` for AMB-02 to AMB-04) |
-| `doctor1` | Doctor | County Emergency Hospital Cluj |
-| `admin` | Administrator | |
+Demo accounts (password `password123`): `patient1`, `dispatcher`, `crew1`, `doctor1`, `admin`.
 
 ## High availability with Docker
 
@@ -212,31 +194,3 @@ docker compose start backend1
 ```
 
 Hover over the *Live* label in the top bar to see which server the page is connected to. When a server stops, the page reconnects to the other one within a few seconds.
-
-## Configuration
-
-The backend reads these environment variables (defaults are for local development):
-
-| Variable | Meaning |
-|---|---|
-| `DB_URL`, `DB_USER`, `DB_PASSWORD` | SQL Server connection |
-| `JWT_SECRET` | key used to sign the tokens (at least 32 characters; change it in production) |
-| `SECC_ALLOWED_ORIGINS` | browser addresses allowed to call the API and open the WebSocket |
-| `SECC_SEED_DEMO_DATA` | `true` to insert the demo data into an empty database |
-
-The browser gives the GPS location only on `localhost` or over HTTPS, so a real deployment must use HTTPS.
-
-## Testing
-
-`scripts/e2e-test.sh` runs the whole scenario against a running backend on a freshly seeded database: login and role checks, SOS and automatic assignment, the crew's transport and vital signs, the doctor's case, closing, Smart Dispatch, radio and phone calls, administration and Disaster Mode. It needs `curl` and `jq`.
-
-```bash
-bash scripts/e2e-test.sh       # ends with "PASSED: n  FAILED: 0"
-```
-
-## Documentation
-
-- [`docs/SECC_Documentation.docx`](docs/SECC_Documentation.docx): project documentation (14 pages): the problem, the roles, explained screenshots, use cases, architecture, design, the database and the business rules.
-- [`docs/diagrams`](docs/diagrams): UML diagrams (use case, flow chart, class, object, sequence, activity, state, package, communication, component, deployment, relational), with their Mermaid sources.
-- [`docs/demo/SECC_Demo.mp4`](docs/demo/SECC_Demo.mp4): demo video of the application.
-- [`docs/screenshots`](docs/screenshots): screenshots of every role.
