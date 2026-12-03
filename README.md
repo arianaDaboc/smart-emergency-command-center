@@ -16,15 +16,8 @@ A web application that coordinates a medical emergency from the moment a patient
   <a href="#running-locally">Run it locally</a>
 </p>
 
-## Demo video
-
-https://github.com/user-attachments/assets/798d4a74-7419-4313-81c2-534010da48a8
-
-A 4-minute walk-through: every role, the whole emergency from SOS to the hospital, and Disaster Mode. The video plays directly on this page; it is also in [`docs/demo/SECC_Demo.mp4`](docs/demo/SECC_Demo.mp4).
-
 ## Contents
 
-- [Demo video](#demo-video)
 - [The problem](#the-problem)
 - [How it works](#how-it-works)
 - [Roles](#roles)
