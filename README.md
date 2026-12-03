@@ -2,6 +2,20 @@
 
 A web application that coordinates a medical emergency from the moment a patient presses SOS until the diagnosis is saved in the patient's medical history. Patients, dispatchers, ambulance crews, doctors and administrators work in the same system and see the same data in real time.
 
+<p align="center">
+  <a href="https://arianadaboc.github.io/smart-emergency-command-center/demo.html">
+    <img src="docs/demo-preview.svg" alt="Smart Emergency Command Center - watch the demo" width="100%">
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://arianadaboc.github.io/smart-emergency-command-center/demo.html"><b>▶ Watch the demo</b></a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#roles">Roles</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#running-locally">Run it locally</a>
+</p>
+
 ## Demo video
 
 https://github.com/user-attachments/assets/798d4a74-7419-4313-81c2-534010da48a8
