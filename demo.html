@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Emergency Command Center · Demo</title>
+<meta name="description" content="4-minute demo of Smart Emergency Command Center: from SOS to diagnosis in real time.">
+<style>
+  :root { --bg:#071230; --panel:#0b1b3f; --line:#2f4f96; --text:#ffffff; --muted:#a9b8de; --red:#d92d20; --coral:#ff6b5e; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; }
+  body { background:radial-gradient(1200px 600px at 70% -10%, #13306b 0%, var(--bg) 60%); color:var(--text);
+         font-family:Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; display:flex; flex-direction:column; align-items:center; padding:28px 16px 40px; }
+  header { width:100%; max-width:1180px; display:flex; align-items:center; gap:14px; margin-bottom:18px; }
+  .logo { width:44px; height:44px; border-radius:11px; background:var(--red); display:grid; place-items:center; flex:none; }
+  h1 { margin:0; font-size:clamp(20px,3vw,28px); font-weight:800; letter-spacing:-.3px; }
+  h1 span { color:var(--coral); }
+  .live { margin-left:auto; font:700 13px ui-monospace, Consolas, monospace; letter-spacing:.06em; color:#ffd27a; background:rgba(0,0,0,.25);
+          border:1px solid var(--line); padding:6px 10px; border-radius:8px; white-space:nowrap; }
+  .live::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:#f04438; margin-right:8px; vertical-align:1px; animation:pulse 1.4s infinite; }
+  @keyframes pulse { 50% { opacity:.25; } }
+  .frame { width:100%; max-width:1180px; border-radius:18px; overflow:hidden; border:1px solid var(--line); background:#000;
+           box-shadow:0 30px 80px rgba(0,0,0,.45), 0 0 0 6px rgba(217,45,32,.08); }
+  video { display:block; width:100%; height:auto; aspect-ratio:16/9; background:#000; }
+  p.note { color:var(--muted); font-size:15px; max-width:1180px; width:100%; margin:14px 0 0; }
+  nav { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; max-width:1180px; width:100%; }
+  nav a { color:#e6ecfb; text-decoration:none; background:#132a5e; border:1px solid var(--line); padding:9px 16px; border-radius:999px; font-weight:600; font-size:15px; }
+  nav a:hover { border-color:var(--coral); color:#fff; }
+  @media (max-width:560px) { .live { display:none; } }
+</style>
+</head>
+<body>
+  <header>
+    <div class="logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M9 2h8v7h7v8h-7v7H9v-7H2V9h7z" fill="#fff"/></svg></div>
+    <h1>Smart Emergency <span>Command Center</span></h1>
+    <div class="live">DEMO · 4 MIN</div>
+  </header>
+  <div class="frame">
+    <video id="v" src="docs/demo/SECC_Demo.mp4" poster="docs/demo/poster.jpg" autoplay muted playsinline controls preload="auto"></video>
+  </div>
+  <p class="note">Every role, the whole emergency from SOS to the hospital, and Disaster Mode.</p>
+  <nav>
+    <a href="https://github.com/arianaDaboc/smart-emergency-command-center">Source code</a>
+    <a href="https://github.com/arianaDaboc/smart-emergency-command-center#how-it-works">How it works</a>
+    <a href="https://github.com/arianaDaboc/smart-emergency-command-center#running-locally">Run it locally</a>
+    <a href="docs/demo/SECC_Demo.mp4" download>Download video</a>
+  </nav>
+  <script>
+    const v = document.getElementById('v');
+    v.muted = true;
+    const p = v.play(); if (p && p.catch) p.catch(() => {});
+  </script>
+</body>
+</html>
